@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中華 つけ麺 はるき - 店内専用メニュー</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Meiryo", "ヒラギノ角ゴ ProN", sans-serif;
+        }
+        body {
+            background-color: #fffdfa;
+            color: #333;
+            line-height: 1.7;
+            padding: 20px;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding: 25px 0;
+            border-bottom: 2px solid #d2691e;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #8b4513;
+            font-size: 2rem;
+        }
+        .note {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 8px;
+        }
+        .spec {
+            font-size: 0.9rem;
+            color: #555;
+            background: #fff8f0;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+        .topping {
+            font-size: 0.9rem;
+            color: #555;
+            background: #fff8f0;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .menu-grid {
+            display: grid;
+            gap: 15px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .photo {
+            width: 100px;
+            height: 100px;
+            background-color: #f8f5f2;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #999;
+            flex-shrink: 0;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            background-size: cover;
+            background-position: center;
+        }
+        .photo:hover {
+            transform: scale(1.05);
+        }
+        .info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 2px;
+        }
+        .price {
+            color: #c0392b;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        /* ===== アコーディオン（カテゴリ一覧） ===== */
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        details.menu-category {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+            scroll-margin-top: 15px;
+        }
+        details.menu-category summary {
+            list-style: none;
+            cursor: pointer;
+            background: #fef3e8;
+            color: #8b4513;
+            font-size: 1.15rem;
+            font-weight: bold;
+            padding: 14px 16px;
+            border-left: 5px solid #d2691e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        details.menu-category summary::-webkit-details-marker {
+            display: none;
+        }
+        details.menu-category summary::marker {
+            content: "";
+        }
+        details.menu-category summary .cat-count {
+            font-size: 0.8rem;
+            font-weight: normal;
+            color: #b98a5e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        details.menu-category summary .cat-count::after {
+            content: "▼";
+            font-size: 0.7rem;
+            transition: transform 0.2s;
+        }
+        details.menu-category[open] summary .cat-count::after {
+            transform: rotate(180deg);
+        }
+        details.menu-category .category-body {
+            padding: 16px;
+        }
+
+        /* ===== お気に入り登録エリア ===== */
+        .like-area {
+            margin-top: 10px;
+        }
+        .like-btn {
+            background-color: #f8f8f8;
+            border: 1px solid #ccc;
+            color: #444;
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+        .like-btn.active {
+            background-color: #e63946;
+            border-color: #e63946;
+            color: white;
+        }
+        .like-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.03);
+        }
+        /* いいね数表示：完全に非表示（集計・表示はしない仕様） */
+        .like-count {
+            display: none;
+        }
+
+        /* ===== お気に入り登録一覧 ===== */
+        .favorite-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fffdfa;
+            padding: 12px 15px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 10px;
+        }
+        .favorite-entry .fav-name {
+            font-weight: bold;
+        }
+        .favorite-entry .fav-price {
+            color: #c0392b;
+            font-weight: bold;
+        }
+        .favorites-empty {
+            color: #999;
+            font-size: 0.95rem;
+        }
+
+        /* ===== 常に表示される「上へ」ボタン ===== */
+        .toc-fab {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 500;
+            background: #d2691e;
+            color: #fff;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            line-height: 1.1;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+        .toc-fab:hover, .toc-fab:active {
+            transform: scale(1.08);
+            background: #b85a18;
+        }
+        .toc-fab .toc-fab-icon {
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        /* 拡大画像モーダル */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+            position: relative;
+        }
+        .modal-img {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+            border-radius: 4px;
+        }
+        .modal-title {
+            text-align: center;
+            margin-top: 10px;
+            color: #333;
+            font-weight: bold;
+        }
+        .modal-close {
+            position: absolute;
+            top: -15px;
+            right: -15px;
+            background: #c0392b;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-placeholder {
+            width: 300px;
+            height: 300px;
+            background: #f8f5f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            border-radius: 4px;
+        }
+
+        /* スマホ表示対応 */
+        @media (max-width: 600px) {
+            .menu-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            .photo {
+                width: 140px;
+                height: 140px;
+            }
+            .like-area {
+                justify-content: center;
+            }
+            .toc-fab {
+                right: 12px;
+                bottom: 12px;
+                width: 52px;
+                height: 52px;
+            }
+            .favorite-entry {
+                flex-direction: column;
+                gap: 6px;
+            }
+            details.menu-category summary {
+                font-size: 1rem;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header id="top">
+    <h1>中華 つけ麺 はるき</h1>
+    <p class="note">※ 店内専用です。インターネットへの公開・アップロードは行わないでください</p>
+</header>
+
+<main>
+<div class="menu-list">
+    <details class="menu-category" id="section-tsukemen">
+        <summary>つけ麺メニュー<span class="cat-count">13品</span></summary>
+        <div class="category-body">
+        <div class="spec">※特製：味玉＋具が1.5倍<br>並盛400g　大盛り600g　特盛800g　メガ盛り1200g<br>大盛り＋0円　特盛＋180円　メガ盛り＋500円</div>
+        <div class="topping">
+            【トッピング】<br>
+            バター：50円 / チャーシュー：280円 / ネギ・玉ねぎ・のり・野菜・わかめ・メンマ・味玉：各130円
+        </div>
+            <div class="menu-grid">
+            <div class="menu-item" data-id="tsukemen-1">
+                <div class="photo" data-name="つけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>つけ麺</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-2">
+                <div class="photo" data-name="特製つけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>特製つけ麺</h3>
+                    <p class="price">1100円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-3">
+                <div class="photo" data-name="辛つけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>辛つけ麺</h3>
+                    <p class="price">950円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-4">
+                <div class="photo" data-name="特製辛つけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>特製辛つけ麺</h3>
+                    <p class="price">1150円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-5">
+                <div class="photo" data-name="トマトカレーつけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>トマトカレーつけ麺</h3>
+                    <p class="price">960円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-6">
+                <div class="photo" data-name="特製トマトカレーつけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>特製トマトカレーつけ麺</h3>
+                    <p class="price">1160円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-7">
+                <div class="photo" data-name="辛トマトカレーつけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>辛トマトカレーつけ麺</h3>
+                    <p class="price">1000円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-8">
+                <div class="photo" data-name="特製辛トマトカレーつけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>特製辛トマトカレーつけ麺</h3>
+                    <p class="price">1200円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-9">
+                <div class="photo" data-name="味噌つけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>味噌つけ麺</h3>
+                    <p class="price">930円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-10">
+                <div class="photo" data-name="特製味噌つけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>特製味噌つけ麺</h3>
+                    <p class="price">1130円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-11">
+                <div class="photo" data-name="辛味噌つけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>辛味噌つけ麺</h3>
+                    <p class="price">980円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-12">
+                <div class="photo" data-name="特製辛味噌つけ麺">写真挿入</div>
+                <div class="info">
+                    <h3>特製辛味噌つけ麺</h3>
+                    <p class="price">1180円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tsukemen-13">
+                <div class="photo" data-name="まぜそば">写真挿入</div>
+                <div class="info">
+                    <h3>まぜそば</h3>
+                    <p class="price">980円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-ramen">
+        <summary>ラーメンメニュー<span class="cat-count">13品</span></summary>
+        <div class="category-body">
+        <div class="spec">※特製：味玉＋具が1.5倍<br>並盛270g　大盛り400g　大盛り＋0円<br>辛さ調整：ピリ辛＋0円 / 中辛＋0円 / 大辛＋50円 / 激辛＋80円</div>
+        <div class="topping">
+            【トッピング】<br>
+            バター：50円 / チャーシュー：280円 / ネギ・玉ねぎ・のり・野菜・わかめ・メンマ・味玉：各130円
+        </div>
+            <div class="menu-grid">
+            <div class="menu-item" data-id="ramen-1">
+                <div class="photo" data-name="ラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>ラーメン</h3>
+                    <p class="price">800円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-2">
+                <div class="photo" data-name="特製ラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>特製ラーメン</h3>
+                    <p class="price">1000円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-3">
+                <div class="photo" data-name="わかめラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>わかめラーメン</h3>
+                    <p class="price">800円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-4">
+                <div class="photo" data-name="チャーシュー麺">写真挿入</div>
+                <div class="info">
+                    <h3>チャーシュー麺</h3>
+                    <p class="price">1000円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-5">
+                <div class="photo" data-name="野菜タンメン">写真挿入</div>
+                <div class="info">
+                    <h3>野菜タンメン</h3>
+                    <p class="price">930円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-6">
+                <div class="photo" data-name="トンタン麺">写真挿入</div>
+                <div class="info">
+                    <h3>トンタン麺</h3>
+                    <p class="price">930円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-7">
+                <div class="photo" data-name="もやしトンタン麺">写真挿入</div>
+                <div class="info">
+                    <h3>もやしトンタン麺</h3>
+                    <p class="price">980円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-8">
+                <div class="photo" data-name="塩ラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>塩ラーメン</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-9">
+                <div class="photo" data-name="特製塩ラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>特製塩ラーメン</h3>
+                    <p class="price">1100円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-10">
+                <div class="photo" data-name="味噌ラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>味噌ラーメン</h3>
+                    <p class="price">950円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-11">
+                <div class="photo" data-name="特製味噌ラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>特製味噌ラーメン</h3>
+                    <p class="price">1150円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-12">
+                <div class="photo" data-name="豚骨ラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>豚骨ラーメン</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ramen-13">
+                <div class="photo" data-name="特製豚骨ラーメン">写真挿入</div>
+                <div class="info">
+                    <h3>特製豚骨ラーメン</h3>
+                    <p class="price">1100円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-teishoku">
+        <summary>定食メニュー<span class="cat-count">19品</span></summary>
+        <div class="category-body">
+        <div class="spec">※ご飯大盛りまで無料</div>
+            <div class="menu-grid">
+            <div class="menu-item" data-id="teishoku-1">
+                <div class="photo" data-name="豚キムチ炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>豚キムチ炒め定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-2">
+                <div class="photo" data-name="豚肉と玉子きくらげ炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>豚肉と玉子きくらげ炒め定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-3">
+                <div class="photo" data-name="豚肉とじゃが芋の辛子炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>豚肉とじゃが芋の辛子炒め定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-4">
+                <div class="photo" data-name="回鍋肉定食">写真挿入</div>
+                <div class="info">
+                    <h3>回鍋肉定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-5">
+                <div class="photo" data-name="肉野菜炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>肉野菜炒め定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-6">
+                <div class="photo" data-name="エビマヨ定食">写真挿入</div>
+                <div class="info">
+                    <h3>エビマヨ定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-7">
+                <div class="photo" data-name="餃子定食">写真挿入</div>
+                <div class="info">
+                    <h3>餃子定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-8">
+                <div class="photo" data-name="鶏唐揚定食">写真挿入</div>
+                <div class="info">
+                    <h3>鶏唐揚定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-9">
+                <div class="photo" data-name="麻婆豆腐定食">写真挿入</div>
+                <div class="info">
+                    <h3>麻婆豆腐定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-10">
+                <div class="photo" data-name="ニラレバ炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>ニラレバ炒め定食</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-11">
+                <div class="photo" data-name="豚肉とニンニク芽炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>豚肉とニンニク芽炒め定食</h3>
+                    <p class="price">950円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-12">
+                <div class="photo" data-name="豚肉入りトマト玉子炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>豚肉入りトマト玉子炒め定食</h3>
+                    <p class="price">950円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-13">
+                <div class="photo" data-name="麻婆ナス定食">写真挿入</div>
+                <div class="info">
+                    <h3>麻婆ナス定食</h3>
+                    <p class="price">950円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-14">
+                <div class="photo" data-name="舞茸と豚バラ玉子炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>舞茸と豚バラ玉子炒め定食</h3>
+                    <p class="price">950円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-15">
+                <div class="photo" data-name="エビチリ定食">写真挿入</div>
+                <div class="info">
+                    <h3>エビチリ定食</h3>
+                    <p class="price">950円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-16">
+                <div class="photo" data-name="酢豚定食">写真挿入</div>
+                <div class="info">
+                    <h3>酢豚定食</h3>
+                    <p class="price">950円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-17">
+                <div class="photo" data-name="青椒肉絲定食">写真挿入</div>
+                <div class="info">
+                    <h3>青椒肉絲定食</h3>
+                    <p class="price">980円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-18">
+                <div class="photo" data-name="豚の生姜焼き定食">写真挿入</div>
+                <div class="info">
+                    <h3>豚の生姜焼き定食</h3>
+                    <p class="price">980円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="teishoku-19">
+                <div class="photo" data-name="なすとピーマン辛みそ炒め定食">写真挿入</div>
+                <div class="info">
+                    <h3>なすとピーマン辛みそ炒め定食</h3>
+                    <p class="price">980円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-chahan">
+        <summary>チャーハン類<span class="cat-count">10品</span></summary>
+        <div class="category-body">
+        <div class="spec">※大盛り＋100円</div>
+            <div class="menu-grid">
+            <div class="menu-item" data-id="chahan-1">
+                <div class="photo" data-name="半チャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>半チャーハン</h3>
+                    <p class="price">400円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-2">
+                <div class="photo" data-name="チャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>チャーハン</h3>
+                    <p class="price">780円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-3">
+                <div class="photo" data-name="卵チャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>卵チャーハン</h3>
+                    <p class="price">850円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-4">
+                <div class="photo" data-name="鮭チャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>鮭チャーハン</h3>
+                    <p class="price">850円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-5">
+                <div class="photo" data-name="野菜チャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>野菜チャーハン</h3>
+                    <p class="price">850円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-6">
+                <div class="photo" data-name="エビチャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>エビチャーハン</h3>
+                    <p class="price">850円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-7">
+                <div class="photo" data-name="キムチチャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>キムチチャーハン</h3>
+                    <p class="price">850円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-8">
+                <div class="photo" data-name="スタミナチャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>スタミナチャーハン</h3>
+                    <p class="price">850円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-9">
+                <div class="photo" data-name="ガーリックチャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>ガーリックチャーハン</h3>
+                    <p class="price">850円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="chahan-10">
+                <div class="photo" data-name="チャーシューチャーハン">写真挿入</div>
+                <div class="info">
+                    <h3>チャーシューチャーハン</h3>
+                    <p class="price">900円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-rice">
+        <summary>ご飯・丼もの<span class="cat-count">7品</span></summary>
+        <div class="category-body">
+        <div class="spec">※大盛り＋50円</div>
+            <div class="menu-grid">
+            <div class="menu-item" data-id="rice-1">
+                <div class="photo" data-name="小ライス">写真挿入</div>
+                <div class="info">
+                    <h3>小ライス</h3>
+                    <p class="price">130円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="rice-2">
+                <div class="photo" data-name="ライス">写真挿入</div>
+                <div class="info">
+                    <h3>ライス</h3>
+                    <p class="price">250円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="rice-3">
+                <div class="photo" data-name="ミニからし明太ご飯">写真挿入</div>
+                <div class="info">
+                    <h3>ミニからし明太ご飯</h3>
+                    <p class="price">200円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="rice-4">
+                <div class="photo" data-name="ミニ明太マヨご飯">写真挿入</div>
+                <div class="info">
+                    <h3>ミニ明太マヨご飯</h3>
+                    <p class="price">250円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="rice-5">
+                <div class="photo" data-name="チャーシュー飯">写真挿入</div>
+                <div class="info">
+                    <h3>チャーシュー飯</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="rice-6">
+                <div class="photo" data-name="麻婆丼">写真挿入</div>
+                <div class="info">
+                    <h3>麻婆丼</h3>
+                    <p class="price">700円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="rice-7">
+                <div class="photo" data-name="天津飯">写真挿入</div>
+                <div class="info">
+                    <h3>天津飯</h3>
+                    <p class="price">750円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-ippin">
+        <summary>一品料理<span class="cat-count">15品</span></summary>
+        <div class="category-body">
+            <div class="menu-grid">
+            <div class="menu-item" data-id="ippin-1">
+                <div class="photo" data-name="エリンギバター">写真挿入</div>
+                <div class="info">
+                    <h3>エリンギバター</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-2">
+                <div class="photo" data-name="油淋鶏">写真挿入</div>
+                <div class="info">
+                    <h3>油淋鶏</h3>
+                    <p class="price">680円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-3">
+                <div class="photo" data-name="ニラレバ炒め">写真挿入</div>
+                <div class="info">
+                    <h3>ニラレバ炒め</h3>
+                    <p class="price">590円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-4">
+                <div class="photo" data-name="豚の生姜焼き">写真挿入</div>
+                <div class="info">
+                    <h3>豚の生姜焼き</h3>
+                    <p class="price">690円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-5">
+                <div class="photo" data-name="回鍋肉">写真挿入</div>
+                <div class="info">
+                    <h3>回鍋肉</h3>
+                    <p class="price">630円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-6">
+                <div class="photo" data-name="豚肉とニンニク芽炒め">写真挿入</div>
+                <div class="info">
+                    <h3>豚肉とニンニク芽炒め</h3>
+                    <p class="price">650円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-7">
+                <div class="photo" data-name="豚と玉子きくらげ炒め">写真挿入</div>
+                <div class="info">
+                    <h3>豚と玉子きくらげ炒め</h3>
+                    <p class="price">590円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-8">
+                <div class="photo" data-name="青椒肉絲">写真挿入</div>
+                <div class="info">
+                    <h3>青椒肉絲</h3>
+                    <p class="price">690円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-9">
+                <div class="photo" data-name="肉野菜炒め">写真挿入</div>
+                <div class="info">
+                    <h3>肉野菜炒め</h3>
+                    <p class="price">590円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-10">
+                <div class="photo" data-name="麻婆豆腐">写真挿入</div>
+                <div class="info">
+                    <h3>麻婆豆腐</h3>
+                    <p class="price">650円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-11">
+                <div class="photo" data-name="麻婆ナス">写真挿入</div>
+                <div class="info">
+                    <h3>麻婆ナス</h3>
+                    <p class="price">690円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-12">
+                <div class="photo" data-name="豚肉入りトマトと玉子炒め">写真挿入</div>
+                <div class="info">
+                    <h3>豚肉入りトマトと玉子炒め</h3>
+                    <p class="price">650円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-13">
+                <div class="photo" data-name="エビマヨ">写真挿入</div>
+                <div class="info">
+                    <h3>エビマヨ</h3>
+                    <p class="price">690円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-14">
+                <div class="photo" data-name="エビチリ">写真挿入</div>
+                <div class="info">
+                    <h3>エビチリ</h3>
+                    <p class="price">690円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="ippin-15">
+                <div class="photo" data-name="酢豚">写真挿入</div>
+                <div class="info">
+                    <h3>酢豚</h3>
+                    <p class="price">690円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-agemono">
+        <summary>揚げ物<span class="cat-count">13品</span></summary>
+        <div class="category-body">
+            <div class="menu-grid">
+            <div class="menu-item" data-id="agemono-1">
+                <div class="photo" data-name="ニンニク揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>ニンニク揚げ</h3>
+                    <p class="price">350円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-2">
+                <div class="photo" data-name="コロッケ">写真挿入</div>
+                <div class="info">
+                    <h3>コロッケ</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-3">
+                <div class="photo" data-name="フライドポテト">写真挿入</div>
+                <div class="info">
+                    <h3>フライドポテト</h3>
+                    <p class="price">420円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-4">
+                <div class="photo" data-name="揚げ銀杏（期間限定）">写真挿入</div>
+                <div class="info">
+                    <h3>揚げ銀杏（期間限定）</h3>
+                    <p class="price">420円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-5">
+                <div class="photo" data-name="カリッと厚揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>カリッと厚揚げ</h3>
+                    <p class="price">450円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-6">
+                <div class="photo" data-name="鶏もも肉の唐揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>鶏もも肉の唐揚げ</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-7">
+                <div class="photo" data-name="鶏なんこつ唐揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>鶏なんこつ唐揚げ</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-8">
+                <div class="photo" data-name="砂肝の唐揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>砂肝の唐揚げ</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-9">
+                <div class="photo" data-name="とり皮餃子">写真挿入</div>
+                <div class="info">
+                    <h3>とり皮餃子</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-10">
+                <div class="photo" data-name="ちくわ磯辺揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>ちくわ磯辺揚げ</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-11">
+                <div class="photo" data-name="まいたけ天">写真挿入</div>
+                <div class="info">
+                    <h3>まいたけ天</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-12">
+                <div class="photo" data-name="レンコン挟み揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>レンコン挟み揚げ</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="agemono-13">
+                <div class="photo" data-name="タコの唐揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>タコの唐揚げ</h3>
+                    <p class="price">520円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-yakimono">
+        <summary>焼き物<span class="cat-count">6品</span></summary>
+        <div class="category-body">
+            <div class="menu-grid">
+            <div class="menu-item" data-id="yakimono-1">
+                <div class="photo" data-name="焼きナス">写真挿入</div>
+                <div class="info">
+                    <h3>焼きナス</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="yakimono-2">
+                <div class="photo" data-name="子持ちシシャモ焼き">写真挿入</div>
+                <div class="info">
+                    <h3>子持ちシシャモ焼き</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="yakimono-3">
+                <div class="photo" data-name="さば塩焼き">写真挿入</div>
+                <div class="info">
+                    <h3>さば塩焼き</h3>
+                    <p class="price">650円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="yakimono-4">
+                <div class="photo" data-name="縞ホッケ焼き（半身）">写真挿入</div>
+                <div class="info">
+                    <h3>縞ホッケ焼き（半身）</h3>
+                    <p class="price">650円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="yakimono-5">
+                <div class="photo" data-name="豚肩ロース塩胡椒焼き">写真挿入</div>
+                <div class="info">
+                    <h3>豚肩ロース塩胡椒焼き</h3>
+                    <p class="price">690円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="yakimono-6">
+                <div class="photo" data-name="若鶏柚子塩胡椒焼き">写真挿入</div>
+                <div class="info">
+                    <h3>若鶏柚子塩胡椒焼き</h3>
+                    <p class="price">690円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-salad">
+        <summary>サラダ<span class="cat-count">4品</span></summary>
+        <div class="category-body">
+            <div class="menu-grid">
+            <div class="menu-item" data-id="salad-1">
+                <div class="photo" data-name="キャベツサラダ">写真挿入</div>
+                <div class="info">
+                    <h3>キャベツサラダ</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="salad-2">
+                <div class="photo" data-name="なすみょうがサラダ">写真挿入</div>
+                <div class="info">
+                    <h3>なすみょうがサラダ</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="salad-3">
+                <div class="photo" data-name="アスパラサラダ">写真挿入</div>
+                <div class="info">
+                    <h3>アスパラサラダ</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="salad-4">
+                <div class="photo" data-name="温玉入りシーザーサラダ">写真挿入</div>
+                <div class="info">
+                    <h3>温玉入りシーザーサラダ</h3>
+                    <p class="price">590円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-tenshin">
+        <summary>点心類<span class="cat-count">8品</span></summary>
+        <div class="category-body">
+            <div class="menu-grid">
+            <div class="menu-item" data-id="tenshin-1">
+                <div class="photo" data-name="焼き小龍包（4個入り）">写真挿入</div>
+                <div class="info">
+                    <h3>焼き小龍包（4個入り）</h3>
+                    <p class="price">450円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tenshin-2">
+                <div class="photo" data-name="明太チーズ春巻">写真挿入</div>
+                <div class="info">
+                    <h3>明太チーズ春巻</h3>
+                    <p class="price">450円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tenshin-3">
+                <div class="photo" data-name="焼き餃子（5個入り）">写真挿入</div>
+                <div class="info">
+                    <h3>焼き餃子（5個入り）</h3>
+                    <p class="price">420円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tenshin-4">
+                <div class="photo" data-name="ネギマヨ餃子（5個入り）">写真挿入</div>
+                <div class="info">
+                    <h3>ネギマヨ餃子（5個入り）</h3>
+                    <p class="price">480円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tenshin-5">
+                <div class="photo" data-name="水餃子（7個入り）">写真挿入</div>
+                <div class="info">
+                    <h3>水餃子（7個入り）</h3>
+                    <p class="price">420円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tenshin-6">
+                <div class="photo" data-name="春巻（3本入り）">写真挿入</div>
+                <div class="info">
+                    <h3>春巻（3本入り）</h3>
+                    <p class="price">450円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tenshin-7">
+                <div class="photo" data-name="小籠包（4個入り）">写真挿入</div>
+                <div class="info">
+                    <h3>小籠包（4個入り）</h3>
+                    <p class="price">450円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="tenshin-8">
+                <div class="photo" data-name="シュウマイ（4個入り）">写真挿入</div>
+                <div class="info">
+                    <h3>シュウマイ（4個入り）</h3>
+                    <p class="price">450円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-otsumami">
+        <summary>おつまみ<span class="cat-count">17品</span></summary>
+        <div class="category-body">
+            <div class="menu-grid">
+            <div class="menu-item" data-id="otsumami-1">
+                <div class="photo" data-name="味玉">写真挿入</div>
+                <div class="info">
+                    <h3>味玉</h3>
+                    <p class="price">130円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-2">
+                <div class="photo" data-name="冷奴">写真挿入</div>
+                <div class="info">
+                    <h3>冷奴</h3>
+                    <p class="price">190円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-3">
+                <div class="photo" data-name="枝豆">写真挿入</div>
+                <div class="info">
+                    <h3>枝豆</h3>
+                    <p class="price">300円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-4">
+                <div class="photo" data-name="キムチ">写真挿入</div>
+                <div class="info">
+                    <h3>キムチ</h3>
+                    <p class="price">300円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-5">
+                <div class="photo" data-name="もろキュー">写真挿入</div>
+                <div class="info">
+                    <h3>もろキュー</h3>
+                    <p class="price">300円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-6">
+                <div class="photo" data-name="メンマ">写真挿入</div>
+                <div class="info">
+                    <h3>メンマ</h3>
+                    <p class="price">300円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-7">
+                <div class="photo" data-name="ピータン">写真挿入</div>
+                <div class="info">
+                    <h3>ピータン</h3>
+                    <p class="price">300円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-8">
+                <div class="photo" data-name="ピータン豆腐">写真挿入</div>
+                <div class="info">
+                    <h3>ピータン豆腐</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-9">
+                <div class="photo" data-name="冷やしトマト">写真挿入</div>
+                <div class="info">
+                    <h3>冷やしトマト</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-10">
+                <div class="photo" data-name="たたきキュウリ">写真挿入</div>
+                <div class="info">
+                    <h3>たたきキュウリ</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-11">
+                <div class="photo" data-name="玉子焼き">写真挿入</div>
+                <div class="info">
+                    <h3>玉子焼き</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-12">
+                <div class="photo" data-name="しらすオムレツ">写真挿入</div>
+                <div class="info">
+                    <h3>しらすオムレツ</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-13">
+                <div class="photo" data-name="合鴨ロース">写真挿入</div>
+                <div class="info">
+                    <h3>合鴨ロース</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-14">
+                <div class="photo" data-name="ガツ刺し">写真挿入</div>
+                <div class="info">
+                    <h3>ガツ刺し</h3>
+                    <p class="price">390円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-15">
+                <div class="photo" data-name="野菜さつま揚げ">写真挿入</div>
+                <div class="info">
+                    <h3>野菜さつま揚げ</h3>
+                    <p class="price">420円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-16">
+                <div class="photo" data-name="おつまみチャーシュー">写真挿入</div>
+                <div class="info">
+                    <h3>おつまみチャーシュー</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="menu-item" data-id="otsumami-17">
+                <div class="photo" data-name="三種盛り（メンマ、チャーシュー、味玉）">写真挿入</div>
+                <div class="info">
+                    <h3>三種盛り（メンマ、チャーシュー、味玉）</h3>
+                    <p class="price">490円</p>
+                    <div class="like-area">
+                        <button class="like-btn">⭐お気に入り登録</button>
+                        <span class="like-count">0</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </details>
+
+    <details class="menu-category" id="section-favorites">
+        <summary>お気に入り登録一覧<span class="cat-count"></span></summary>
+        <div class="category-body">
+            <div id="favoritesList"></div>
+        </div>
+    </details>
+</div>
+</main>
+
+<!-- 常に表示される「上へ」ボタン -->
+<a href="#top" class="toc-fab" aria-label="ページの上へ戻る">
+    <span class="toc-fab-icon">⬆</span>
+    <span>上へ</span>
+</a>
+
+<!-- 画像拡大モーダル -->
+<div id="imageModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close">&times;</button>
+        <div id="modalBody" class="modal-placeholder">画像を表示</div>
+        <p id="modalTitle" class="modal-title"></p>
+    </div>
+</div>
+
+<script>
+// ===== お気に入り登録機能（localStorageのみ・外部通信なし） =====
+window.addEventListener('load', function() {
+
+  const allMenuItems = document.querySelectorAll('.menu-item');
+
+  allMenuItems.forEach(function(menu) {
+    const menuId = menu.dataset.id;
+    const likeButton = menu.querySelector('.like-btn');
+
+    let isLiked = localStorage.getItem('like_' + menuId) === 'true';
+
+    if (isLiked) {
+      likeButton.classList.add('active');
+    } else {
+      likeButton.classList.remove('active');
+    }
+
+    likeButton.addEventListener('click', function() {
+      isLiked = !isLiked;
+      likeButton.classList.toggle('active', isLiked);
+      localStorage.setItem('like_' + menuId, isLiked.toString());
+      renderFavoritesList();
+    });
+  });
+
+  // ===== お気に入り登録一覧の表示を更新 =====
+  function renderFavoritesList() {
+    const listEl = document.getElementById('favoritesList');
+    const favorites = [];
+
+    allMenuItems.forEach(function(menu) {
+      const menuId = menu.dataset.id;
+      const isLiked = localStorage.getItem('like_' + menuId) === 'true';
+      if (isLiked) {
+        const name = menu.querySelector('h3').textContent;
+        const price = menu.querySelector('.price').textContent;
+        favorites.push({ name: name, price: price });
+      }
+    });
+
+    if (favorites.length === 0) {
+      listEl.innerHTML = '<p class="favorites-empty">お気に入り登録すると表示されます</p>';
+      return;
+    }
+
+    listEl.innerHTML = favorites.map(function(item) {
+      return '<div class="favorite-entry">' +
+             '<span class="fav-name">' + item.name + '</span>' +
+             '<span class="fav-price">' + item.price + '</span>' +
+             '</div>';
+    }).join('');
+  }
+
+  renderFavoritesList();
+
+  // ===== 画像を自動反映（imagesフォルダに data-id.jpg を置くと自動表示） =====
+  allMenuItems.forEach(function(item) {
+    const id = item.dataset.id;
+    const photo = item.querySelector('.photo');
+    const img = new Image();
+    img.onload = function() {
+      photo.style.backgroundImage = "url('images/" + id + ".jpg')";
+      photo.textContent = '';
+    };
+    img.src = 'images/' + id + '.jpg';
+  });
+
+});
+
+// ===== 画像クリックで拡大表示 =====
+const modal = document.getElementById('imageModal');
+const modalBody = document.getElementById('modalBody');
+const modalTitle = document.getElementById('modalTitle');
+const closeBtn = document.querySelector('.modal-close');
+
+document.addEventListener('click', function(e) {
+  const photo = e.target.closest('.photo');
+  if (photo) {
+    const menuId = photo.closest('.menu-item').dataset.id;
+    const menuName = photo.dataset.name;
+    modalBody.innerHTML = '<img src="images/' + menuId + '.jpg" alt="' + menuName + '" class="modal-img" onerror="this.parentElement.textContent=\'画像準備中：' + menuName + '\'">';
+    modalTitle.textContent = menuName;
+    modal.classList.add('active');
+  }
+});
+
+closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+modal.addEventListener('click', e => {
+  if (e.target === modal) modal.classList.remove('active');
+});
+</script>
+
+</body>
+</html>
